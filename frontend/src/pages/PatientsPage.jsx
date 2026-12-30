@@ -26,6 +26,8 @@ import {
   Tooltip,
 } from 'recharts';
 import { useClinic } from '../context/ClinicContext';
+import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../constants/roles';
 import { MONTHLY_ANALYTICS } from '../data/mockData';
 import { calculateAge, exportToCSV, formatETB } from '../utils/formatters';
 import Badge from '../components/ui/Badge';
@@ -70,6 +72,9 @@ export default function PatientsPage() {
     mergePatients,
     addToast,
   } = useClinic();
+
+  const { currentUser } = useAuth();
+  const isDoctor = currentUser?.role === ROLES.DOCTOR;
 
   const [activeTab, setActiveTab] = useState('all');
   const [selectedProfileId, setSelectedProfileId] = useState(
@@ -693,32 +698,36 @@ export default function PatientsPage() {
                 <option value="Inactive">Inactive</option>
               </select>
 
-              <input
-                type="date"
-                value={dateFilter}
-                onChange={(e) => {
-                  setDateFilter(e.target.value);
-                  setPage(1);
-                }}
-                className="px-3 py-2 text-xs font-medium text-[#253342] bg-white border border-[#E2E8E5] rounded-lg"
-              />
+              {!isDoctor && (
+                <input
+                  type="date"
+                  value={dateFilter}
+                  onChange={(e) => {
+                    setDateFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="px-3 py-2 text-xs font-medium text-[#253342] bg-white border border-[#E2E8E5] rounded-lg"
+                />
+              )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                exportToCSV(
-                  'patients-directory.csv',
-                  ['Patient ID', 'Name', 'Gender', 'Age', 'Phone', 'Registration Date', 'Status'],
-                  filteredDirectory.map((p) => [p.id, p.name, p.gender, p.age, p.phone, p.registrationDate, p.status])
-                );
-                addToast('Authorized patient list exported to CSV.');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#123B35] bg-[#EAF5F1] rounded-lg hover:bg-[#d8ece5]"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Export CSV
-            </button>
+            {!isDoctor && (
+              <button
+                type="button"
+                onClick={() => {
+                  exportToCSV(
+                    'patients-directory.csv',
+                    ['Patient ID', 'Name', 'Gender', 'Age', 'Phone', 'Registration Date', 'Status'],
+                    filteredDirectory.map((p) => [p.id, p.name, p.gender, p.age, p.phone, p.registrationDate, p.status])
+                  );
+                  addToast('Authorized patient list exported to CSV.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#123B35] bg-[#EAF5F1] rounded-lg hover:bg-[#d8ece5]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export CSV
+              </button>
+            )}
           </div>
 
           <div className="bg-white border border-[#E2E8E5] rounded-2xl overflow-hidden">
@@ -733,11 +742,15 @@ export default function PatientsPage() {
                       <span className="inline-flex items-center gap-1">Patient Name <ArrowUpDown className="w-3 h-3" /></span>
                     </th>
                     <th className="py-3 px-4">Gender / Age</th>
-                    <th className="py-3 px-4">Phone</th>
-                    <th className="py-3 px-4 cursor-pointer" onClick={() => toggleSort('registrationDate')}>
-                      <span className="inline-flex items-center gap-1">Registered <ArrowUpDown className="w-3 h-3" /></span>
-                    </th>
-                    <th className="py-3 px-4">Last Visit</th>
+                    {!isDoctor && (
+                      <>
+                        <th className="py-3 px-4">Phone</th>
+                        <th className="py-3 px-4 cursor-pointer" onClick={() => toggleSort('registrationDate')}>
+                          <span className="inline-flex items-center gap-1">Registered <ArrowUpDown className="w-3 h-3" /></span>
+                        </th>
+                        <th className="py-3 px-4">Last Visit</th>
+                      </>
+                    )}
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
@@ -764,9 +777,13 @@ export default function PatientsPage() {
                       <td className="py-3.5 px-4 text-[#253342]">
                         {p.gender} · {p.age} yrs
                       </td>
-                      <td className="py-3.5 px-4 tabular-nums text-[#253342]">{p.phone}</td>
-                      <td className="py-3.5 px-4 tabular-nums text-[#718096]">{p.registrationDate}</td>
-                      <td className="py-3.5 px-4 tabular-nums text-[#718096]">{p.lastVisit || p.registrationDate}</td>
+                      {!isDoctor && (
+                        <>
+                          <td className="py-3.5 px-4 tabular-nums text-[#253342]">{p.phone}</td>
+                          <td className="py-3.5 px-4 tabular-nums text-[#718096]">{p.registrationDate}</td>
+                          <td className="py-3.5 px-4 tabular-nums text-[#718096]">{p.lastVisit || p.registrationDate}</td>
+                        </>
+                      )}
                       <td className="py-3.5 px-4"><Badge status={p.status} /></td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
