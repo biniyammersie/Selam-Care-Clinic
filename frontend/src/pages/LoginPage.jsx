@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Cross,
   Eye,
@@ -65,18 +65,26 @@ export default function LoginPage() {
         {/* Left: Login Form */}
         <div className="lg:col-span-6 bg-white border border-[#E2E8E5] rounded-2xl p-7 sm:p-9 flex flex-col justify-between shadow-xs">
           <div>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-[#123B35] text-white flex items-center justify-center shadow-xs">
-                <Cross className="w-5 h-5 stroke-[2.5]" />
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#123B35] text-white flex items-center justify-center shadow-xs">
+                  <Cross className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold text-[#253342]">
+                    Selam Care Clinic
+                  </h1>
+                  <p className="text-xs text-[#718096]">
+                    Role-Based Clinic Management System
+                  </p>
+                </div>
               </div>
-              <div>
-                <h1 className="text-lg font-bold text-[#253342]">
-                  Selam Care Clinic
-                </h1>
-                <p className="text-xs text-[#718096]">
-                  Role-Based Clinic Management System
-                </p>
-              </div>
+              <Link
+                to="/"
+                className="text-xs font-semibold text-[#123B35] hover:underline"
+              >
+                &larr; Clinic Home
+              </Link>
             </div>
 
             <h2 className="text-xl font-bold text-[#253342]">
