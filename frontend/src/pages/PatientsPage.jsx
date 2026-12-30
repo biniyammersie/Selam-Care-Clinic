@@ -70,6 +70,8 @@ export default function PatientsPage() {
     updatePatient,
     archivePatient,
     mergePatients,
+    correctionRequests,
+    resolveCorrectionRequest,
     addToast,
   } = useClinic();
 
@@ -1138,6 +1140,32 @@ export default function PatientsPage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Data Correction Requests Panel inside Duplicate Review */}
+      {activeTab === 'duplicates' && (
+        <div className="bg-white border border-[#E2E8E5] rounded-2xl p-6 space-y-3">
+          <h3 className="text-sm font-semibold text-[#253342]">Patient Data Correction Requests</h3>
+          {correctionRequests.map((req) => (
+            <div key={req.id} className="p-3.5 rounded-xl border border-[#E2E8E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div>
+                <p className="font-semibold text-[#253342]">
+                  {req.patientName} ({req.patientId}) — {req.field}: <span className="text-[#123B35]">{req.requestedValue}</span>
+                </p>
+                <p className="text-[#718096]">Reason: {req.reason} · {req.date}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Badge status={req.status} />
+                {req.status === 'Pending' && permissions.canMergePatients && (
+                  <>
+                    <button type="button" onClick={() => resolveCorrectionRequest(req.id, 'Approved')} className="px-2.5 py-1 font-semibold text-white bg-[#123B35] rounded-lg">Approve</button>
+                    <button type="button" onClick={() => resolveCorrectionRequest(req.id, 'Rejected')} className="px-2.5 py-1 font-semibold text-red-700 bg-red-50 rounded-lg">Reject</button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       )}
 
