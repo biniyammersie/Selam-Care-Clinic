@@ -5,6 +5,7 @@ import { ROLES } from './constants/roles';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import RoleProtectedRoute from './components/auth/RoleProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
+import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import AdminDashboard from './pages/dashboards/AdminDashboard';
 import DoctorDashboard from './pages/dashboards/DoctorDashboard';
@@ -34,17 +35,16 @@ export default function App() {
       <ClinicProvider>
         <BrowserRouter>
           <Routes>
+            <Route path="/" element={<HomePage />} />
             <Route path="/login" element={<LoginPage />} />
 
             <Route
-              path="/"
               element={
                 <ProtectedRoute>
                   <MainLayout />
                 </ProtectedRoute>
               }
             >
-              <Route index element={<RoleHomeRedirect />} />
 
               {/* Role-Specific Dashboards */}
               <Route
