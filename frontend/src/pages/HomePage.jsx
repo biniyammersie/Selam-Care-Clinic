@@ -314,6 +314,46 @@ export default function HomePage() {
               Every staff member sees only the tools, patient details, and actions authorized for their role.
             </p>
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {DEMO_ACCOUNTS.map((acc) => {
+              const Icon = ROLE_ICONS[acc.role] || UserCog;
+              return (
+                <div
+                  key={acc.id}
+                  className="bg-white border border-[#E2E8E5] rounded-2xl p-6 flex flex-col justify-between hover:border-[#123B35]/50 transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-[#EAF5F1] text-[#123B35] flex items-center justify-center">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F7F9FA] border border-[#E2E8E5] text-[11px] font-semibold text-[#253342]">
+                        {acc.department}
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-[#253342]">
+                      {acc.roleLabel} Portal
+                    </h3>
+                    <p className="text-xs text-[#16866F] font-medium mt-0.5">
+                      Demo User: {acc.name}
+                    </p>
+                    <p className="text-xs text-[#718096] mt-2.5 leading-relaxed">
+                      {acc.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 pt-4 border-t border-[#E2E8E5] flex items-center justify-between">
+                    <span className="text-[11px] font-mono text-[#718096]">
+                      {acc.email}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleLaunchRole(acc.role)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#123B35] rounded-lg hover:bg-[#0E2E29] transition-colors"
+                    >
+                      Enter
+                      <ArrowRight className="w-3.5 h-3.5" />
       </main>
     </div>
   );
