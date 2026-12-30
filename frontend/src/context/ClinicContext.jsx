@@ -66,6 +66,33 @@ export function ClinicProvider({ children }) {
   const [users, setUsers] = useState(INITIAL_USERS);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
   const [auditLogs, setAuditLogs] = useState(INITIAL_AUDIT_LOGS);
+  const [cashierShifts, setCashierShifts] = useState([
+    {
+      id: 'SHF-01',
+      cashier: 'Kalkidan Abebe',
+      openedAt: '2026-12-27 08:00',
+      closedAt: '',
+      openingBalance: 2000,
+      cashCollected: 1500,
+      digitalCollected: 5110,
+      expectedClosing: 3500,
+      actualClosing: null,
+      variance: 0,
+      status: 'Open',
+    },
+  ]);
+  const [correctionRequests, setCorrectionRequests] = useState([
+    {
+      id: 'COR-01',
+      patientId: 'PAT-1006',
+      patientName: 'Bethlehem Solomon Worku',
+      field: 'Phone Number',
+      requestedValue: '+251 916 789 999',
+      reason: 'Patient updated primary mobile number',
+      status: 'Pending',
+      date: '2026-12-27',
+    },
+  ]);
   const [toasts, setToasts] = useState([]);
 
   const [clinicSettings, setClinicSettings] = useState({
@@ -329,8 +356,65 @@ export function ClinicProvider({ children }) {
         },
       ];
     });
-    logAudit(`Recorded clinical consultation (${diagnosis.status || 'Finalized'}) for ${patientId}`);
-    addToast('Clinical consultation record saved.');
+    if (diagnosis.status === 'Finalized') {
+      const patient = patients.find((p) => p.id === patientId);
+      const consultFee = servicePrices[0]?.price || 850;
+      const newInv = {
+        id: `INV-2026-0${81 + invoices.length}`,
+        patientId,
+        patientName: patient?.name || patientId,
+        department: 'General Medicine',
+        date: new Date().toISOString().split('T')[0],
+        dueDate: new Date().toISOString().split('T')[0],
+        items: [{ description: 'Clinical Consultation Fee', qty: 1, price: consultFee }],
+        discount: 0,
+        total: consultFee,
+        paid: 0,
+        status: 'Pending',
+        method: '—',
+        reference: '—',
+      };
+      setInvoices((prev) => [newInv, ...prev]);
+      setNotifications((prev) => [
+        {
+          id: `NOTIF-${Date.now()}`,
+          title: `Consultation Completed: ${patient?.name || patientId}`,
+          description: `Pending invoice ${newInv.id} (ETB ${consultFee}) ready for front-desk billing.`,
+          time: 'Just now',
+          type: 'info',
+          read: false,
+          targetRoles: ['admin', 'receptionist'],
+        },
+        ...prev,
+      ]);
+      logAudit(`Finalized consultation & auto-generated ${newInv.id} for ${patientId}`);
+      addToast(`Consultation finalized & invoice ${newInv.id} sent to Billing.`);
+    } else {
+      logAudit(`Saved clinical consultation draft for ${patientId}`);
+      addToast('Clinical consultation draft saved.');
+    }
+  };
+
+  const amendDiagnosis = (patientId, dxId, amendmentNote, clinician) => {
+    const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    setMedicalRecords((prev) =>
+      prev.map((r) => {
+        if (r.patientId !== patientId) return r;
+        return {
+          ...r,
+          diagnoses: r.diagnoses.map((dx) => {
+            if (dx.id !== dxId) return dx;
+            const amendments = [
+              ...(dx.amendments || []),
+              { id: `AMD-${Date.now()}`, date: now, by: clinician, note: amendmentNote },
+            ];
+            return { ...dx, amendments };
+          }),
+        };
+      })
+    );
+    logAudit(`Audited amendment added to diagnosis ${dxId} (${patientId})`);
+    addToast('Clinical amendment recorded in audit history.');
   };
 
   const updateVitals = (patientId, vitals) => {
@@ -578,6 +662,74 @@ export function ClinicProvider({ children }) {
     addToast(`Refund ${id} marked as ${status}.`);
   };
 
+  // Cashier Shift Management
+  const openCashierShift = (openingBalance, cashierName) => {
+    const newShift = {
+      id: `SHF-0${cashierShifts.length + 1}`,
+      cashier: cashierName || currentUser?.name || 'Cashier',
+      openedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+      closedAt: '',
+      openingBalance: Number(openingBalance) || 0,
+      cashCollected: 0,
+      digitalCollected: 0,
+      expectedClosing: Number(openingBalance) || 0,
+      actualClosing: null,
+      variance: 0,
+      status: 'Open',
+    };
+    setCashierShifts((prev) => [newShift, ...prev]);
+    logAudit(`Opened cashier shift ${newShift.id} with ETB ${newShift.openingBalance}`);
+    addToast(`Cashier shift ${newShift.id} opened.`);
+  };
+
+  const closeCashierShift = (shiftId, actualClosing) => {
+    const closedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+    setCashierShifts((prev) =>
+      prev.map((s) => {
+        if (s.id !== shiftId) return s;
+        const actual = Number(actualClosing) || 0;
+        return {
+          ...s,
+          closedAt,
+          actualClosing: actual,
+          variance: actual - s.expectedClosing,
+          status: 'Pending Approval',
+        };
+      })
+    );
+    logAudit(`Closed cashier shift ${shiftId} (actual: ETB ${actualClosing})`);
+    addToast(`Shift ${shiftId} closed and submitted for approval.`);
+  };
+
+  const approveCashierShift = (shiftId) => {
+    setCashierShifts((prev) =>
+      prev.map((s) => (s.id === shiftId ? { ...s, status: 'Approved' } : s))
+    );
+    logAudit(`Approved cashier shift reconciliation ${shiftId}`);
+    addToast(`Shift ${shiftId} reconciliation approved.`);
+  };
+
+  // Patient Data Correction Requests
+  const submitCorrectionRequest = (reqData) => {
+    const newReq = {
+      ...reqData,
+      id: `COR-0${correctionRequests.length + 1}`,
+      status: 'Pending',
+      date: new Date().toISOString().split('T')[0],
+    };
+    setCorrectionRequests((prev) => [newReq, ...prev]);
+    logAudit(`Submitted data correction request ${newReq.id} for ${reqData.patientId}`);
+    addToast('Patient data correction request submitted.');
+  };
+
+  const resolveCorrectionRequest = (reqId, status) => {
+    setCorrectionRequests((prev) =>
+      prev.map((r) => (r.id === reqId ? { ...r, status } : r))
+    );
+    logAudit(`Correction request ${reqId} marked ${status}`);
+    addToast(`Correction request ${reqId} ${status.toLowerCase()}.`);
+  };
+
   // --- Module 05: Doctors, Staff, Departments, Leave ---
   const addDoctor = (docData) => {
     const nextNum = 201 + doctors.length;
@@ -680,6 +832,7 @@ export function ClinicProvider({ children }) {
         transitionQueueStatus,
         medicalRecords,
         addDiagnosis,
+        amendDiagnosis,
         updateVitals,
         addPrescription,
         labTests,
@@ -706,6 +859,13 @@ export function ClinicProvider({ children }) {
         addExpense,
         refunds,
         updateRefundStatus,
+        cashierShifts,
+        openCashierShift,
+        closeCashierShift,
+        approveCashierShift,
+        correctionRequests,
+        submitCorrectionRequest,
+        resolveCorrectionRequest,
         insuranceClaims,
         leaveRequests,
         updateLeaveStatus,
