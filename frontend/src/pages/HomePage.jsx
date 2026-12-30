@@ -194,7 +194,7 @@ export default function HomePage() {
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF5F1] text-[#123B35] text-xs font-semibold">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#16866F]" />
-                Integrated Clinic Management System (ICMS · 2027)
+                Integrated Clinic Management System (ICMS Â· 2027)
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-bold text-[#253342] tracking-tight leading-tight">
@@ -394,7 +394,145 @@ export default function HomePage() {
                       </p>
                     </div>
                     <p className="mt-4 pt-3 border-t border-[#E2E8E5] text-[11px] font-medium text-[#16866F]">
+                      Access: {mod.roleAccess}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Cross-Role Workflow */}
+        <section id="workflow" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+          <div className="max-w-2xl">
+            <h2 className="text-xl font-bold text-[#253342]">
+              Connected Outpatient Workflow
+            </h2>
+            <p className="text-xs sm:text-sm text-[#718096] mt-1">
+              From front-desk arrival to clinical consultation, pharmacy dispensing, and executive reporting.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {WORKFLOW_STEPS.map((w) => (
+              <div
+                key={w.step}
+                className="bg-white border border-[#E2E8E5] rounded-2xl p-5 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#123B35] text-white tabular-nums">
+                    Step {w.step}
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#16866F]">
+                    {w.role}
+                  </span>
+                </div>
+                <h3 className="text-sm font-semibold text-[#253342] pt-1">
+                  {w.title}
+                </h3>
+                <p className="text-xs text-[#718096] leading-relaxed">
+                  {w.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Specialists & Departments */}
+        <section id="specialists" className="bg-white border-t border-[#E2E8E5] py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-[#253342]">
+                  Medical Specialists &amp; Departments
+                </h2>
+                <p className="text-xs sm:text-sm text-[#718096] mt-1">
+                  Live specialist directory and suite availability.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {['All', ...new Set(activeDoctors.map((d) => d.department))].map(
+                  (dept) => (
+                    <button
+                      key={dept}
+                      type="button"
+                      onClick={() => setSelectedDept(dept)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                        selectedDept === dept
+                          ? 'bg-[#123B35] text-white'
+                          : 'bg-[#F7F9FA] text-[#718096] border border-[#E2E8E5] hover:text-[#253342]'
+                      }`}
+                    >
+                      {dept}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredDoctors.map((doc) => (
+                <div
+                  key={doc.id}
+                  className="p-5 rounded-2xl border border-[#E2E8E5] bg-[#F7F9FA]/40 flex items-start justify-between gap-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#EAF5F1] text-[#123B35] flex items-center justify-center text-xs font-bold shrink-0">
+                      {doc.name
+                        .replace('Dr.', '')
+                        .trim()
+                        .split(' ')
+                        .slice(0, 2)
+                        .map((n) => n[0])
+                        .join('')}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#253342]">
+                        {doc.name}
+                      </h3>
+                      <p className="text-xs text-[#16866F] font-medium">
+                        {doc.specialization}
+                      </p>
+                      <p className="text-[11px] text-[#718096] mt-1">
+                        {doc.room} Â· {doc.schedule}
+                      </p>
+                    </div>
+                  </div>
+                  <Badge status={doc.availability} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
+
+      {/* Footer */}
+      <footer className="bg-[#123B35] text-white py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+          <div className="space-y-1">
+            <p className="font-bold text-sm">{clinicSettings.clinicName}</p>
+            <p className="text-white/75 flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5" />
+              {clinicSettings.address}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-5 text-white/80">
+            <span className="inline-flex items-center gap-1.5">
+              <Phone className="w-3.5 h-3.5" />
+              {clinicSettings.phone}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="w-3.5 h-3.5" />
+              {clinicSettings.email}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-emerald-200">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              Fictional Demo Data Only
+            </span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
