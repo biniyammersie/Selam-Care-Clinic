@@ -354,6 +354,46 @@ export default function HomePage() {
                     >
                       Enter
                       <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 7 Integrated System Modules */}
+        <section id="modules" className="bg-white border-y border-[#E2E8E5] py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-bold text-[#253342]">
+                All 7 Integrated Clinic Modules
+              </h2>
+              <p className="text-xs sm:text-sm text-[#718096] mt-1">
+                Built on a unified relational data model so patient registration, queuing, EMR, pharmacy, billing, and BI analytics stay synchronized.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {MODULE_CARDS.map((mod) => {
+                const Icon = mod.icon;
+                return (
+                  <div
+                    key={mod.title}
+                    className="p-5 rounded-2xl border border-[#E2E8E5] bg-[#F7F9FA]/50 flex flex-col justify-between hover:border-[#123B35]/40 transition-colors"
+                  >
+                    <div>
+                      <div className="w-9 h-9 rounded-lg bg-[#EAF5F1] text-[#123B35] flex items-center justify-center mb-3">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-sm font-semibold text-[#253342]">
+                        {mod.title}
+                      </h3>
+                      <p className="text-xs text-[#718096] mt-1.5 leading-relaxed">
+                        {mod.desc}
+                      </p>
+                    </div>
+                    <p className="mt-4 pt-3 border-t border-[#E2E8E5] text-[11px] font-medium text-[#16866F]">
       </main>
     </div>
   );
