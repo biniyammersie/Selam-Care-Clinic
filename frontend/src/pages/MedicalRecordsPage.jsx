@@ -11,10 +11,13 @@ import {
   AlertTriangle,
   CheckCircle2,
   Save,
+  CalendarPlus,
+  FileEdit,
 } from 'lucide-react';
 import { useClinic } from '../context/ClinicContext';
 import { calculateBMI } from '../utils/formatters';
 import Badge from '../components/ui/Badge';
+import Modal from '../components/ui/Modal';
 
 const TABS = [
   { id: 'consultation', label: 'Consultation Workspace', icon: Stethoscope },
@@ -34,9 +37,11 @@ export default function MedicalRecordsPage() {
     medicines,
     permissions,
     addDiagnosis,
+    amendDiagnosis,
     updateVitals,
     addPrescription,
     addLabTest,
+    addAppointment,
     addToast,
   } = useClinic();
 
@@ -56,6 +61,11 @@ export default function MedicalRecordsPage() {
     doctor: doctors[0]?.name || 'Dr. Tewodros Kassahun',
   });
   const [aiSuggested, setAiSuggested] = useState(false);
+  const [amendTarget, setAmendTarget] = useState(null);
+  const [amendNote, setAmendNote] = useState('');
+  const [followUpOpen, setFollowUpOpen] = useState(false);
+  const [followUpDate, setFollowUpDate] = useState('2027-01-10');
+  const [followUpTime, setFollowUpTime] = useState('10:00');
 
   // Vitals Form
   const [vitalsForm, setVitalsForm] = useState({
@@ -329,24 +339,34 @@ export default function MedicalRecordsPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[#E2E8E5]">
+                    <div className="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-[#E2E8E5]">
                       <button
                         type="button"
-                        onClick={() => handleSaveConsultation('Draft')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#253342] bg-white border border-[#E2E8E5] rounded-lg"
+                        onClick={() => setFollowUpOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#123B35] bg-[#EAF5F1] rounded-lg hover:bg-[#d8ece5]"
                       >
-                        <Save className="w-3.5 h-3.5" />
-                        Save Draft
+                        <CalendarPlus className="w-3.5 h-3.5" />
+                        Schedule Follow-Up
                       </button>
-                      <button
-                        type="button"
-                        disabled={!permissions.canWriteConsultation && permissions.canEditPatients === false}
-                        onClick={() => handleSaveConsultation('Finalized')}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#123B35] rounded-lg hover:bg-[#0E2E29] disabled:opacity-50"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Finalize Consultation
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleSaveConsultation('Draft')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-[#253342] bg-white border border-[#E2E8E5] rounded-lg"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          Save Draft
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!permissions.canWriteConsultation && permissions.canEditPatients === false}
+                          onClick={() => handleSaveConsultation('Finalized')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#123B35] rounded-lg hover:bg-[#0E2E29] disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Finalize &amp; Bill
+                        </button>
+                      </div>
                     </div>
 
                     {/* Existing Diagnoses */}
@@ -355,7 +375,7 @@ export default function MedicalRecordsPage() {
                         Previous Consultation Records
                       </h4>
                       {(record?.diagnoses || []).map((dx) => (
-                        <div key={dx.id} className="p-4 rounded-xl border border-[#E2E8E5] bg-[#F7F9FA]/60 text-xs">
+                        <div key={dx.id} className="p-4 rounded-xl border border-[#E2E8E5] bg-[#F7F9FA]/60 text-xs space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-semibold text-[#253342]">
                               {dx.condition} {dx.icd10 && `(${dx.icd10})`}
@@ -363,10 +383,28 @@ export default function MedicalRecordsPage() {
                             <div className="flex items-center gap-2">
                               <Badge status={dx.status || 'Finalized'} />
                               <span className="text-[#718096] tabular-nums">{dx.date}</span>
+                              {permissions.canWriteConsultation && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setAmendTarget(dx);
+                                    setAmendNote('');
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white border border-[#E2E8E5] text-[11px] font-medium text-[#123B35] hover:bg-[#EAF5F1]"
+                                >
+                                  <FileEdit className="w-3 h-3" />
+                                  Amend
+                                </button>
+                              )}
                             </div>
                           </div>
-                          {dx.chiefComplaint && <p className="text-[#718096] mt-1">CC: {dx.chiefComplaint}</p>}
-                          <p className="text-[#253342] mt-1">{dx.notes}</p>
+                          {dx.chiefComplaint && <p className="text-[#718096]">CC: {dx.chiefComplaint}</p>}
+                          <p className="text-[#253342]">{dx.notes}</p>
+                          {(dx.amendments || []).map((am) => (
+                            <div key={am.id} className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                              <strong>Audited Amendment ({am.date} · {am.by}):</strong> {am.note}
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>
@@ -519,6 +557,82 @@ export default function MedicalRecordsPage() {
           </>
         )}
       </div>
+
+      {/* Audited Amendment Modal */}
+      <Modal
+        isOpen={Boolean(amendTarget)}
+        onClose={() => setAmendTarget(null)}
+        title="Amend Finalized Clinical Record"
+        subtitle="Original record is preserved; amendment is permanently audited"
+        maxWidth="max-w-md"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!amendNote.trim() || !amendTarget) return;
+            amendDiagnosis(selectedPatient.id, amendTarget.id, amendNote, consultForm.doctor);
+            setAmendTarget(null);
+          }}
+          className="space-y-4 text-xs"
+        >
+          <textarea
+            rows={3}
+            required
+            value={amendNote}
+            onChange={(e) => setAmendNote(e.target.value)}
+            placeholder="Enter correction or clinical addendum reason..."
+            className="w-full px-3 py-2 text-sm border border-[#E2E8E5] rounded-lg"
+          />
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setAmendTarget(null)} className="px-4 py-2 border border-[#E2E8E5] rounded-lg">Cancel</button>
+            <button type="submit" className="px-4 py-2 font-semibold text-white bg-[#123B35] rounded-lg">Save Amendment</button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Schedule Follow-Up Modal */}
+      <Modal
+        isOpen={followUpOpen}
+        onClose={() => setFollowUpOpen(false)}
+        title="Schedule Follow-Up Visit"
+        subtitle={`Patient: ${selectedPatient?.name || ''}`}
+        maxWidth="max-w-sm"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const doc = doctors.find((d) => d.name === consultForm.doctor) || doctors[0];
+            addAppointment({
+              patientId: selectedPatient.id,
+              patientName: selectedPatient.name,
+              doctorId: doc.id,
+              doctorName: doc.name,
+              department: doc.department,
+              date: followUpDate,
+              time: followUpTime,
+              duration: 20,
+              type: 'Follow-up',
+              status: 'Scheduled',
+              notes: 'Doctor-ordered follow-up consultation',
+            });
+            setFollowUpOpen(false);
+          }}
+          className="space-y-3 text-xs"
+        >
+          <div>
+            <label className="block font-medium text-[#253342] mb-1">Follow-Up Date</label>
+            <input type="date" required value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full px-3 py-2 border border-[#E2E8E5] rounded-lg" />
+          </div>
+          <div>
+            <label className="block font-medium text-[#253342] mb-1">Time</label>
+            <input type="time" required value={followUpTime} onChange={(e) => setFollowUpTime(e.target.value)} className="w-full px-3 py-2 border border-[#E2E8E5] rounded-lg" />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setFollowUpOpen(false)} className="px-4 py-2 border border-[#E2E8E5] rounded-lg">Cancel</button>
+            <button type="submit" className="px-4 py-2 font-semibold text-white bg-[#123B35] rounded-lg">Confirm Follow-Up</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
