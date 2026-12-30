@@ -258,6 +258,62 @@ export default function HomePage() {
                   <span className="text-[#718096] flex items-center gap-2">
                     <Clock className="w-3.5 h-3.5 text-[#16866F]" />
                     Operating Hours
+                  </span>
+                  <span className="font-semibold text-[#253342]">
+                    {clinicSettings.workingHours}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-white border border-[#E2E8E5] flex items-center justify-between">
+                  <span className="text-[#718096] flex items-center gap-2">
+                    <Users className="w-3.5 h-3.5 text-[#16866F]" />
+                    Active Queue Flow
+                  </span>
+                  <span className="font-semibold text-[#123B35] tabular-nums">
+                    {activeQueueCount} patients in flow
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-white border border-[#E2E8E5] flex items-center justify-between">
+                  <span className="text-[#718096] flex items-center gap-2">
+                    <Building2 className="w-3.5 h-3.5 text-[#16866F]" />
+                    Location
+                  </span>
+                  <span className="font-medium text-[#253342] text-right">
+                    Bole Medhanialem, Addis Ababa
+                  </span>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <p className="text-[11px] text-[#718096] mb-2 font-medium">
+                  Quick Role-Based Demo Access:
+                </p>
+                <div className="grid grid-cols-3 gap-2">
+                  {DEMO_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => handleLaunchRole(acc.role)}
+                      className="px-2.5 py-2 rounded-lg bg-white border border-[#E2E8E5] hover:border-[#123B35] hover:bg-[#EAF5F1] text-xs font-semibold text-[#123B35] transition-colors"
+                    >
+                      {acc.roleLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 3 Role-Based Portals */}
+        <section id="roles" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+          <div className="max-w-2xl">
+            <h2 className="text-xl font-bold text-[#253342]">
+              Role-Based Workspaces &amp; Access Control
+            </h2>
+            <p className="text-xs sm:text-sm text-[#718096] mt-1">
+              Every staff member sees only the tools, patient details, and actions authorized for their role.
+            </p>
+          </div>
       </main>
     </div>
   );
